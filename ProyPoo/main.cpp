@@ -1,46 +1,25 @@
 #include <string>
 #include <fstream>
 #include <iostream>
+#include <cctype>
 
 using namespace std;
 
-class CContacto
-{
-	private:
-		string nombre;
-		string numero;
-		string email;
-		string direccion;
-
-	public:
-		CContacto();
-		void Buscar();
-		void Mostrar();
-		void Eliminar();
-		void Modificar();
-		void MostrarTodos();
-
-		friend class CLlamada;
-};
-
-class CLlamada
-{
-	private:
-
-
-	public:
-
-
-
-};
+class CNodo;
+class CLista;
+class CPila;
+class CCola;
+class CContacto;
+class CLlamada;
+class archivo;
 
 class CNodo
 {
 	public:
-		int idato;
+		void* idato;
 		CNodo* pant, * psig;
-		void insertarAdelante(int);
-		int borrarAdelante();
+		void insertarAdelante(void* id);
+		void* borrarAdelante();
 };
 
 class CLista
@@ -48,63 +27,105 @@ class CLista
 	public:
 		CNodo inicio, fin;
 		CLista();
-		int eliminaInicio(); // elimina el primer nodo de la lista NO el inicio
-		int eliminaFin(); //elimina el ultimo nodo de la lista NO el fin
-		void insertarInicio(int n);
-		void insertarFinal(int n);
+		void* eliminaInicio();
+		void* eliminaFin();
+		void insertarInicio(void* n);
+		void insertarFinal(void* n);
 		void imprimir();
-		int size(); //cuenta cuantos nodos tiene la lista no incluye inicio ni fin
-		bool isEmpty(); //regresa un verdadero si la lista esta vacía
+		int size();
+		bool isEmpty();
 		void vaciar();
 };
 
 class CPila
 {
-public:
-	CPila();
-	CLista Lista;
-	void Push(int iData);
-	int Pop();
-	bool IsEmpty();
-	void Imprime();
-	int Tos();
+	public:
+		CLista Lista;
+		CPila();
+		void Push(void* d);
+		void* Pop();
+		bool IsEmpty();
+		void Imprime();
 };
 
 class CCola
 {
-public:
-	CCola();
-	CLista Lista;
-	void Push(int iData);
-	int Pop();
-	bool IsEmpty();
-	void Imprime();
+	public:
+		CLista Lista;
+		CCola();
+		void Push(void* d);
+		void* Pop();
+		bool IsEmpty();
+		void Imprime();
 };
 
-void CNodo::insertarAdelante(int id)
+class CContacto
 {
-	CNodo* newNodo = new CNodo;
-	newNodo->idato = id;
-	newNodo->psig = this->psig;
-	newNodo->pant = this;
-	this->psig->pant = newNodo;
-	this->psig = newNodo;
+	private:
+		string numero;
+		string email;
+		string direccion;
+		int numLlamadas;
+
+	public:
+		string nombre;
+		CContacto();
+		void capturar();
+		void mostrar();
+		void modificar(int);
+		CContacto* buscar(CLista* List, string, int);
+		void eliminar(CLista* List);
+		void contarllamada();
+
+	friend class archivo;
+	friend class CLlamada;
+};
+
+class CLlamada
+{
+	public:
+		string numero;
+		string tipo;
+		string fecha;
+		string hora;
+		int duracion;
+		CContacto* contacto;
+		CLlamada();
+		void capturar(string);
+		void mostrar();
+};
+
+class archivo
+{
+	public:
+		ofstream escribir;
+		ifstream leer;
+		void guardarContactos(CLista& lista);
+		void leerContactos(CLista& lista);
+		void guardarLlamadas(CLista& lista);
+		void leerLlamadas(CLista& lista);
+};
+
+void CNodo::insertarAdelante(void* id)
+{
+	CNodo* nuevo = new CNodo;
+	nuevo->idato = id;
+	nuevo->psig = this->psig;
+	nuevo->pant = this;
+	this->psig->pant = nuevo;
+	this->psig = nuevo;
 }
 
-int CNodo::borrarAdelante()
+void* CNodo::borrarAdelante()
 {
-	if (this->psig == nullptr) return 0;
+	if (this->psig == nullptr) return nullptr;
 	CNodo* death = this->psig;
-	int lib = death->idato;
+	void* dato = death->idato;
 	this->psig = death->psig;
-
 	if (this->psig != nullptr)
-	{
 		this->psig->pant = this;
-	}
-
 	delete death;
-	return lib;
+	return dato;
 }
 
 CLista::CLista()
@@ -113,86 +134,69 @@ CLista::CLista()
 	fin.pant = &inicio;
 }
 
-int CLista::eliminaInicio()
+void* CLista::eliminaInicio()
 {
-	int r;
-	r = inicio.borrarAdelante();
-	return r;
+	return inicio.borrarAdelante();
 }
 
-int CLista::eliminaFin()
+void* CLista::eliminaFin()
 {
-	if (isEmpty()) return 0;
-
-	CNodo* ult = fin.pant->pant;
-	return ult->borrarAdelante();
+	if (isEmpty()) return nullptr;
+	return fin.pant->pant->borrarAdelante();
 }
 
-void CLista::insertarInicio(int i)
+void CLista::insertarInicio(void* n)
 {
-	inicio.insertarAdelante(i);
+	inicio.insertarAdelante(n);
 }
 
-void CLista::insertarFinal(int i)
+void CLista::insertarFinal(void* n)
 {
-	fin.pant->insertarAdelante(i);
+	fin.pant->insertarAdelante(n);
 }
 
 void CLista::imprimir()
 {
-	cout << endl;
-	cout << "La lista contiene los siguientes elementos:" << endl;
-
-	CNodo* actual = inicio.psig;
-	while (actual != &fin && actual != nullptr)
+	CNodo* act = inicio.psig;
+	while (act != &fin)
 	{
-		cout << actual->idato << "->";
-		actual = actual->psig;
+		cout << act->idato << "->";
+		act = act->psig;
 	}
 	cout << endl;
 }
 
 int CLista::size()
 {
-	int count = 0;
-
+	int c = 0;
 	CNodo* act = inicio.psig;
-
 	while (act != &fin)
 	{
-		count++;
+		c++;
 		act = act->psig;
 	}
-
-	return count;
+	return c;
 }
 
 bool CLista::isEmpty()
 {
-	if (inicio.psig == &fin)
-	{
-		return true;
-	}
-
-	return false;
+	return inicio.psig == &fin;
 }
 
 void CLista::vaciar()
 {
 	while (!isEmpty())
-	{
 		eliminaInicio();
-	}
 }
 
 CPila::CPila() {}
 
-void CPila::Push(int iData)
+void CPila::Push(void* d)
 {
-	Lista.insertarInicio(iData);
+	Lista.insertarInicio(d);
 }
 
-int CPila::Pop()
+void* CPila::Pop()
 {
 	return Lista.eliminaInicio();
 }
@@ -207,19 +211,14 @@ void CPila::Imprime()
 	Lista.imprimir();
 }
 
-int CPila::Tos()
-{
-	return Lista.inicio.psig->idato;
-}
-
 CCola::CCola() {}
 
-void CCola::Push(int iData)
+void CCola::Push(void* d)
 {
-	Lista.insertarFinal(iData);
+	Lista.insertarFinal(d);
 }
 
-int CCola::Pop()
+void* CCola::Pop()
 {
 	return Lista.eliminaInicio();
 }
@@ -234,38 +233,600 @@ void CCola::Imprime()
 	Lista.imprimir();
 }
 
+CContacto::CContacto()
+{
+	nombre = "";
+	numero = "";
+	email = "";
+	direccion = "";
+	numLlamadas = 0;
+}
+
+void CContacto::capturar()
+{
+	cout << "Nombre: ";
+	getline(cin, nombre);
+	cout << "Numero: ";
+	getline(cin, numero);
+	cout << "Email: ";
+	getline(cin, email);
+	cout << "Direccion: ";
+	getline(cin, direccion);
+}
+
+void CContacto::mostrar()
+{
+	cout << "Nombre: " << nombre << endl;
+	cout << "Numero: " << numero << endl;
+	cout << "Email: " << email << endl;
+	cout << "Direccion: " << direccion << endl;
+	cout << "Llamadas: " << numLlamadas << endl;
+}
+
+void CContacto::modificar(int att)
+{
+	switch (att)
+	{
+	case 1:
+		cout << "Nuevo nombre: ";
+		getline(cin, this->nombre);
+		break;
+
+	case 2:
+		cout << "Nuevo numero: ";
+		getline(cin, this->numero);
+		break;
+
+	case 3:
+		cout << "Nuevo email: ";
+		getline(cin, this->email);
+		break;
+	}
+
+	cout << "Seguro? s/n: ";
+	char s;
+	cin >> s;
+	cin.ignore();
+
+	if (s != 's' && s != 'S')
+	{
+		cout << "No se modifico" << endl;
+	}
+}
+
+string aMinusculas(string s)
+{
+	for (int i = 0; i < s.length(); i++)
+		s[i] = tolower(s[i]);
+	return s;
+}
+
+CContacto* CContacto::buscar(CLista *List, string data, int typ)
+{
+	CNodo* act = List->inicio.psig;
+
+	switch (typ)
+	{
+		case 1:
+		{
+			while (act != &List->fin)
+			{
+				CContacto* c = (CContacto*)act->idato;
+				if (aMinusculas(c->nombre) == aMinusculas(data))
+				{
+					return c;
+				}
+				act = act->psig;
+			}
+			break;
+		}
+
+		case 2:
+		{
+			while (act != &List->fin)
+			{
+				CContacto* c = (CContacto*)act->idato;
+				if (c->numero == data)
+				{
+					return c;
+				}
+				act = act->psig;
+			}
+			break;
+		}
+	}
+	return nullptr;
+}
+
+void CContacto::eliminar(CLista* List)
+{
+	CNodo* act = List->inicio.psig;
+	while (act != &List->fin)
+	{
+		CContacto* c = (CContacto*)act->idato;
+		if (c == this)
+		{
+			act->pant->borrarAdelante();
+		}
+		act = act->psig;
+	}
+}
+
+void CContacto::contarllamada()
+{
+	this->numLlamadas++;
+}
+
+CLlamada::CLlamada()
+{
+	numero = "";
+	tipo = "";
+	fecha = "";
+	hora = "";
+	duracion = 0;
+	contacto = nullptr;
+}
+
+void CLlamada::capturar(string t)
+{
+	tipo = t;
+	cout << "Numero: ";
+	getline(cin, numero);
+	cout << "Fecha: ";
+	getline(cin, fecha);
+	cout << "Hora: ";
+	getline(cin, hora);
+	cout << "Duracion (seg): ";
+	cin >> duracion;
+	cin.ignore();
+}
+
+void CLlamada::mostrar()
+{
+	cout << tipo << " " << numero << " " << fecha << " " << hora << " " << duracion << "s";
+	if (contacto != nullptr)
+	{
+		cout << " (" << contacto->nombre << ")";
+	}
+	cout << endl;
+}
+
+void archivo::guardarContactos(CLista& lista)
+{
+	escribir.open("contactos.txt", ios_base::app);
+	CNodo* act = lista.inicio.psig;
+	while (act != &lista.fin)
+	{
+		CContacto* c = (CContacto*)act->idato;
+		escribir << c->nombre << "|" << c->numero << "|" << c->email << "|" << c->direccion << "|" << c->numLlamadas << endl;
+		act = act->psig;
+	}
+	escribir.close();
+	cout << "Contactos guardados" << endl;
+}
+
+void archivo::leerContactos(CLista& lista)
+{
+	leer.open("contactos.txt");
+	if (!leer)
+	{
+		cout << "No hay archivo de contactos" << endl;
+		return;
+	}
+	lista.vaciar();
+	string linea;
+	while (getline(leer, linea))
+	{
+		CContacto* c = new CContacto;
+		size_t p1 = linea.find('|');
+		size_t p2 = linea.find('|', p1 + 1);
+		size_t p3 = linea.find('|', p2 + 1);
+		size_t p4 = linea.find('|', p3 + 1);
+		c->nombre = linea.substr(0, p1);
+		c->numero = linea.substr(p1 + 1, p2 - p1 - 1);
+		c->email = linea.substr(p2 + 1, p3 - p2 - 1);
+		c->direccion = linea.substr(p3 + 1, p4 - p3 - 1);
+		c->numLlamadas = stoi(linea.substr(p4 + 1));
+		lista.insertarFinal(c);
+	}
+	leer.close();
+	cout << "Contactos cargados" << endl;
+}
+
+void archivo::guardarLlamadas(CLista& lista)
+{
+	escribir.open("llamadas.txt", ios_base::app);
+	CNodo* act = lista.inicio.psig;
+	while (act != &lista.fin)
+	{
+		CLlamada* l = (CLlamada*)act->idato;
+		escribir << l->tipo << "|" << l->numero << "|" << l->fecha << "|" << l->hora << "|" << l->duracion << endl;
+		act = act->psig;
+	}
+	escribir.close();
+	cout << "Llamadas guardadas" << endl;
+}
+
+void archivo::leerLlamadas(CLista& lista)
+{
+	leer.open("llamadas.txt");
+	if (!leer)
+	{
+		cout << "No hay archivo de llamadas" << endl;
+		return;
+	}
+	lista.vaciar();
+	string linea;
+	while (getline(leer, linea))
+	{
+		CLlamada* l = new CLlamada;
+		size_t p1 = linea.find('|');
+		size_t p2 = linea.find('|', p1 + 1);
+		size_t p3 = linea.find('|', p2 + 1);
+		size_t p4 = linea.find('|', p3 + 1);
+		l->tipo = linea.substr(0, p1);
+		l->numero = linea.substr(p1 + 1, p2 - p1 - 1);
+		l->fecha = linea.substr(p2 + 1, p3 - p2 - 1);
+		l->hora = linea.substr(p3 + 1, p4 - p3 - 1);
+		l->duracion = stoi(linea.substr(p4 + 1));
+		lista.insertarFinal(l);
+	}
+	leer.close();
+	cout << "Llamadas cargadas" << endl;
+}
 
 int main()
 {
-	bool active = true;
+	//CLista listaContactos;
+	//CLista listaLlamadas;
 
-	while (active)
+	CCola colaContactos;
+	CPila pilaLlamadas;
+
+	archivo arch;
+	bool activo = true;
+
+	while (activo)
 	{
-		char opt;
-		cin >> opt;
+		cout << endl;
+		cout << "Agenda telefonica" << endl;
+		cout << "c) Contactos" << endl;
+		cout << "l) Llamadas" << endl;
+		cout << "a) Archivos" << endl;
+		cout << "s) Salir" << endl;
 
-		switch (opt)
+		char opt0;
+		cin >> opt0;
+		cin.ignore();
+
+		switch (char(tolower(opt0)))
 		{
-			case 'C':
-				
+			case 'c':
+			{
+				cout << "1: Agregar" << endl;
+				cout << "2: Buscar" << endl;
+				cout << "3: Eliminar" << endl;
+				cout << "4: Modificar" << endl;
+				cout << "5: Mostrar todos" << endl;
+				cout << "s: Volver" << endl;
+
+				char opt1;
+				cin >> opt1;
+				cin.ignore();
+
+				switch (char(tolower(opt1)))
+				{
+					case '1':
+					{
+						CContacto * temp = new CContacto;
+						temp->capturar();
+						CContacto* existe = nullptr;
+
+						existe = temp->buscar(&colaContactos.Lista, temp->nombre, 1);
+
+						if (existe != nullptr)
+						{
+							cout << "Este contacto ya existe. Desea:" << endl;
+							cout << "1: Crear un contacto nuevo?" << endl;
+							cout << "2: Descartar?" << endl;
+
+							int opt2;
+							cin >> opt2;
+							cin.ignore();
+
+							if (opt2 == 1)
+							{
+								temp->nombre = temp->nombre + "_nuevo";
+								colaContactos.Push(temp);
+							}
+							else
+							{
+								delete temp;
+							}
+						}
+						else
+						{
+							colaContactos.Push(temp);
+						}
+						break;
+					}
+
+					case '2':
+					{
+						cout << "Buscar por?" << endl;
+						cout << "1: Nombre" << endl;
+						cout << "2: Numero: " << endl;
+
+						int opt3;
+						cin >> opt3;
+						cin.ignore();
+
+						switch (opt3)
+						{
+							case 1:
+							{
+								string nom;
+								cout << "Nombre: ";
+								getline(cin, nom);
+
+								CContacto temp;
+								CContacto *found = nullptr;
+
+								found = temp.buscar(&colaContactos.Lista, nom, 1);
+								found->mostrar();
+
+								if (found == nullptr) cout << "No encontrado" << endl;
+								break;
+							}
+
+							case 2:
+							{
+								string num;
+								cout << "Numero: ";
+								getline(cin, num);
+
+								CContacto temp;
+								CContacto *found = nullptr;
+
+								found = temp.buscar(&colaContactos.Lista, num, 2);
+								found->mostrar();
+
+								if (found == nullptr) cout << "No encontrado" << endl;
+								break;
+							}
+						}
+						break;
+					}
+
+					case '3':
+					{
+						cout << "Nombre a borrar: ";
+						string nom;
+						getline(cin, nom);
+
+						CContacto temp;
+						CContacto* found = nullptr;
+						found = temp.buscar(&colaContactos.Lista, nom, 1);
+
+						if (found != nullptr)
+						{
+							found->mostrar();
+							cout << "Seguro? s/n: ";
+
+							char s;
+							cin >> s;
+							cin.ignore();
+
+							if (char(tolower(s)) == 's')
+							{
+								found->eliminar(&colaContactos.Lista);
+								delete found;
+								cout << "Borrado" << endl;
+							}
+						}
+						else
+						{
+							cout << "No encontrado" << endl;
+						}
+
+						break;
+					}
+
+					case '4':
+					{
+						string nom;
+						cout << "Nombre a modificar: ";
+						getline(cin, nom);
+
+						CContacto temp;
+						CContacto* found = nullptr;
+
+						found = temp.buscar(&colaContactos.Lista, nom, 1);
+
+						if (found != nullptr)
+						{
+							found->mostrar();
+							cout << "Modificar?:" << endl;
+							cout << "1: Nombre" << endl;
+							cout << "2: Numero" << endl;
+							cout << "3: Email" << endl;
+
+							int opt4;
+							cin >> opt4;
+							cin.ignore();
+
+							found->modificar(opt4);
+						}
+						else
+						{
+							cout << "No encontrado" << endl;
+						}
+						break;
+					}
+
+					case '5':
+					{
+						CNodo * act = colaContactos.Lista.inicio.psig;
+
+						int total = 0;
+						while (act != &colaContactos.Lista.fin)
+						{
+							CContacto* c = (CContacto*)act->idato;
+							c->mostrar();
+							total++;
+							act = act->psig;
+						}
+						cout << "Total de contactos: " << total << endl;
+						break;
+					}
+					break;
+				}
+				break;
+			}
+
+			case 'l':
+			{
+				cout << "Menu de llamadas:" << endl;
+				cout << "1: Salientes" << endl;
+				cout << "2: Entrantes" << endl;
+				cout << "3: Listados" << endl;
+				cout << "s: Volver" << endl;
+
+				char ol;
+				cin >> ol;
+				cin.ignore();
+
+				switch (ol)
+				{
+					case '1':
+					{
+						CLlamada* l = new CLlamada;
+						l->capturar("SAL");
+
+						CContacto temp;
+						CContacto* c = temp.buscar(&colaContactos.Lista, l->numero, 2);
+
+						if (c != nullptr)
+						{
+							l->contacto = c;
+							c->contarllamada();
+						}
+
+						pilaLlamadas.Push(l);
+						break;
+					}
+
+					case '2':
+					{
+						CLlamada* l = new CLlamada;
+						l->capturar("ENT");
+
+						CContacto temp;
+						CContacto* c = temp.buscar(&colaContactos.Lista, l->numero, 2);
+
+						if (c != nullptr)
+						{
+							l->contacto = c;
+							c->contarllamada();
+						}
+
+						pilaLlamadas.Push(l);
+						break;
+					}
+
+					case '3':
+					{
+						cout << "1: Entrantes" << endl;
+						cout << "2: Salientes" << endl;
+						cout << "3: Total" << endl;
+
+						int opt4;
+						cin >> opt4;
+						cin.ignore();
+
+						switch (opt4)
+						{
+							case 1:
+							{
+								CNodo* act = pilaLlamadas.Lista.inicio.psig;
+								while (act != &pilaLlamadas.Lista.fin)
+								{
+									CLlamada* l = (CLlamada*)act->idato;
+									if (l->tipo == "ENT")
+										l->mostrar();
+									act = act->psig;
+								}
+								break;
+							}
+
+							case 2:
+							{
+								CNodo* act = pilaLlamadas.Lista.inicio.psig;
+								while (act != &pilaLlamadas.Lista.fin)
+								{
+									CLlamada* l = (CLlamada*)act->idato;
+									if (l->tipo == "SAL")
+										l->mostrar();
+									act = act->psig;
+								}
+								break;
+							}
+
+							case 3:
+							{
+								CNodo* act = pilaLlamadas.Lista.inicio.psig;
+								while (act != &pilaLlamadas.Lista.fin)
+								{
+									CLlamada* l = (CLlamada*)act->idato;
+									l->mostrar();
+									act = act->psig;
+								}
+								break;
+							}
+						}
+						break;
+					}
+				}
+				break;
+			}
+
+			case 'a':
+				cout << "1: Guardar contactos" << endl;
+				cout << "2: Cargar contactos" << endl;
+				cout << "3: Guardar llamadas" << endl;
+				cout << "4: Cargar llamadas" << endl;
+				cout << "s: Volver" << endl;
+
+				char oa;
+				cin >> oa;
+				cin.ignore();
+
+				switch (oa)
+				{
+					case '1':
+						arch.guardarContactos(colaContactos.Lista);
+						break;
+
+					case '2':
+						arch.leerContactos(colaContactos.Lista);
+						break;
+
+					case '3':
+						arch.guardarLlamadas(pilaLlamadas.Lista);
+						break;
+
+					case '4':
+						arch.leerLlamadas(pilaLlamadas.Lista);
+						break;
+				}
+
 				break;
 
-			case 'L':
-
-				break;
-
-			case 'A':
-
-				break;
-
-			case 'S':
-
+			case 's':
+				activo = false;
 				break;
 		}
 	}
-
-
-
 
 	return 0;
 }
