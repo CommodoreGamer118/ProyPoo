@@ -109,9 +109,9 @@ class archivo
 class Utility
 {
 	public:
-		string aMinusculas(string s);
-		void shellSortLlamadas(CLlamada* arr[], int n);
-		void shellSortContactos(CContacto* arr[], int n);
+		static string aMinusculas(string s);
+		static void shellSortLlamadas(CLlamada* arr[], int n);
+		static void shellSortContactos(CContacto* arr[], int n);
 };
 
 string Utility::aMinusculas(string s)
@@ -313,7 +313,7 @@ void CContacto::modificar(int att)
 	string dt = "";
 	cout << "Ingrese el nuevo valor:" << endl;
 	getline(cin, dt);
-	cin.ignore();
+	cout << endl;
 
 	cout << "Seguro? s/n: ";
 	char s;
@@ -328,18 +328,18 @@ void CContacto::modificar(int att)
 	switch (att)
 	{
 		case 1:
-			cout << "Nuevo nombre: ";
 			this->nombre = dt;
 			break;
 
 		case 2:
-			cout << "Nuevo numero: ";
 			this->numero = dt;
 			break;
 
 		case 3:
-			cout << "Nuevo email: ";
 			this->email = dt;
+			break;
+		case 4:
+			this->direccion = dt;
 			break;
 	}
 }
@@ -356,7 +356,7 @@ CContacto* CContacto::buscar(CLista *List, string data, int typ)
 			while (act != &List->fin)
 			{
 				CContacto* c = (CContacto*)act->idato;
-				if (Util.aMinusculas(c->nombre) == Util.aMinusculas(data))
+				if (Utility::aMinusculas(c->nombre) == Utility::aMinusculas(data))
 				{
 					return c;
 				}
@@ -542,6 +542,7 @@ int main()
 		char opt0;
 		cin >> opt0;
 		cin.ignore();
+		cout << endl;
 
 		switch (char(tolower(opt0)))
 		{
@@ -557,6 +558,7 @@ int main()
 				char opt1;
 				cin >> opt1;
 				cin.ignore();
+				cout << endl;
 
 				switch (char(tolower(opt1)))
 				{
@@ -577,6 +579,7 @@ int main()
 							{
 								cout << "Ingrese un nombre diferente:" << endl;
 								getline(cin, TN);
+								cout << endl;
 								if (TN != temp->nombre)
 								{
 									temp->nombre = TN;
@@ -601,6 +604,7 @@ int main()
 						int opt3;
 						cin >> opt3;
 						cin.ignore();
+						cout << endl;
 
 						switch (opt3)
 						{
@@ -609,6 +613,7 @@ int main()
 								string nom;
 								cout << "Nombre: ";
 								getline(cin, nom);
+								cout << endl;
 
 								CContacto temp;
 								CContacto *found = nullptr;
@@ -631,6 +636,7 @@ int main()
 								string num;
 								cout << "Numero: ";
 								getline(cin, num);
+								cout << endl;
 
 								CContacto temp;
 								CContacto *found = nullptr;
@@ -657,6 +663,7 @@ int main()
 						cout << "Nombre a borrar: ";
 						string nom;
 						getline(cin, nom);
+						cout << endl;
 
 						CContacto temp;
 						CContacto* found = nullptr;
@@ -691,6 +698,7 @@ int main()
 						string nom;
 						cout << "Nombre a modificar: ";
 						getline(cin, nom);
+						cout << endl;
 
 						CContacto temp;
 						CContacto* found = nullptr;
@@ -700,10 +708,12 @@ int main()
 						if (found != nullptr)
 						{
 							found->mostrar();
+							cout << endl;
 							cout << "Modificar?:" << endl;
 							cout << "1: Nombre" << endl;
 							cout << "2: Numero" << endl;
 							cout << "3: Email" << endl;
+							cout << "4: Direccion" << endl;
 
 							int opt4;
 							cin >> opt4;
@@ -741,8 +751,8 @@ int main()
 			case 'l':
 			{
 				cout << "Menu de llamadas:" << endl;
-				cout << "1: Salientes" << endl;
-				cout << "2: Entrantes" << endl;
+				cout << "1: Capturar saliente" << endl;
+				cout << "2: Capturar entrante" << endl;
 				cout << "3: Listados" << endl;
 				cout << "s: Volver" << endl;
 
@@ -790,9 +800,9 @@ int main()
 
 					case '3':
 					{
-						cout << "1: Entrantes" << endl;
-						cout << "2: Salientes" << endl;
-						cout << "3: Total" << endl;
+						cout << "1: Llamadas ordenadas por duracion (mayor a menor)" << endl;
+						cout << "2: Contactos ordenados por cantidad de llamadas" << endl;
+						cout << "3: Todas las llamadas (sin orden)" << endl;
 
 						int opt4;
 						cin >> opt4;
@@ -802,27 +812,55 @@ int main()
 						{
 							case 1:
 							{
+								int n = pilaLlamadas.Lista.size();
+								if (n == 0)
+								{
+									cout << "No hay llamadas" << endl;
+									break;
+								}
+
+								CLlamada** arr = new CLlamada * [n];
 								CNodo* act = pilaLlamadas.Lista.inicio.psig;
+								int i = 0;
 								while (act != &pilaLlamadas.Lista.fin)
 								{
-									CLlamada* l = (CLlamada*)act->idato;
-									if (l->tipo == "ENT")
-										l->mostrar();
+									arr[i++] = (CLlamada*)act->idato;
 									act = act->psig;
 								}
+
+								Utility::shellSortLlamadas(arr, n);
+
+								for (int k = 0; k < n; k++)
+									arr[k]->mostrar();
+
+								delete[] arr;
 								break;
 							}
 
 							case 2:
 							{
-								CNodo* act = pilaLlamadas.Lista.inicio.psig;
-								while (act != &pilaLlamadas.Lista.fin)
+								int n = colaContactos.Lista.size();
+								if (n == 0)
 								{
-									CLlamada* l = (CLlamada*)act->idato;
-									if (l->tipo == "SAL")
-										l->mostrar();
+									cout << "No hay contactos" << endl;
+									break;
+								}
+
+								CContacto** arr = new CContacto * [n];
+								CNodo* act = colaContactos.Lista.inicio.psig;
+								int i = 0;
+								while (act != &colaContactos.Lista.fin)
+								{
+									arr[i++] = (CContacto*)act->idato;
 									act = act->psig;
 								}
+
+								Utility::shellSortContactos(arr, n);
+
+								for (int k = 0; k < n; k++)
+									arr[k]->mostrar();
+
+								delete[] arr;
 								break;
 							}
 
@@ -885,6 +923,9 @@ int main()
 			}
 		}
 	}
+
+	arch.guardarContactos(colaContactos.Lista);
+	arch.guardarLlamadas(pilaLlamadas.Lista);
 
 	return 0;
 }
