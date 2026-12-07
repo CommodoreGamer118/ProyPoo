@@ -311,6 +311,7 @@ void CContacto::mostrar()
 void CContacto::modificar(int att)
 {
 	string dt = "";
+	cout << "Ingrese el nuevo valor:" << endl;
 	getline(cin, dt);
 	cin.ignore();
 
@@ -613,8 +614,14 @@ int main()
 								CContacto *found = nullptr;
 
 								found = temp.buscar(&colaContactos.Lista, nom, 1);
-								if (found == nullptr) cout << "No encontrado" << endl;
-								found->mostrar();
+								if (found != nullptr)
+								{
+									found->mostrar();
+								}
+								else
+								{
+									cout << "No encontrado" << endl;
+								}
 
 								break;
 							}
@@ -629,8 +636,15 @@ int main()
 								CContacto *found = nullptr;
 
 								found = temp.buscar(&colaContactos.Lista, num, 2);
-								if (found == nullptr) cout << "No encontrado" << endl;
-								found->mostrar();
+
+								if (found != nullptr)
+								{
+									found->mostrar();
+								}
+								else
+								{
+									cout << "No encontrado" << endl;
+								}
 
 								break;
 							}
