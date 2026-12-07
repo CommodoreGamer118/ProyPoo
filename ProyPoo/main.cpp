@@ -347,7 +347,6 @@ void CContacto::modificar(int att)
 CContacto* CContacto::buscar(CLista *List, string data, int typ)
 {
 	CNodo* act = List->inicio.psig;
-	Utility Util;
 
 	switch (typ)
 	{
@@ -437,7 +436,7 @@ void CLlamada::mostrar()
 
 void archivo::guardarContactos(CLista& lista)
 {
-	escribir.open("contactos.txt", ios_base::app);
+	escribir.open("contactos.txt");
 	CNodo* act = lista.inicio.psig;
 	while (act != &lista.fin)
 	{
@@ -479,7 +478,7 @@ void archivo::leerContactos(CLista& lista)
 
 void archivo::guardarLlamadas(CLista& lista)
 {
-	escribir.open("llamadas.txt", ios_base::app);
+	escribir.open("llamadas.txt");
 	CNodo* act = lista.inicio.psig;
 	while (act != &lista.fin)
 	{
