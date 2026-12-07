@@ -65,10 +65,10 @@ class CContacto
 		string numero;
 		string email;
 		string direccion;
-		int numLlamadas;
 
 	public:
 		string nombre;
+		int numLlamadas;
 		CContacto();
 		void capturar();
 		void mostrar();
@@ -105,6 +105,51 @@ class archivo
 		void guardarLlamadas(CLista& lista);
 		void leerLlamadas(CLista& lista);
 };
+
+class Utility
+{
+	public:
+		string aMinusculas(string s);
+		void shellSortLlamadas(CLlamada* arr[], int n);
+		void shellSortContactos(CContacto* arr[], int n);
+};
+
+string Utility::aMinusculas(string s)
+{
+	for (int i = 0; i < s.length(); i++)
+		s[i] = tolower(s[i]);
+	return s;
+}
+
+void Utility::shellSortLlamadas(CLlamada* arr[], int n)
+{
+	for (int gap = n / 2; gap > 0; gap /= 2)
+	{
+		for (int i = gap; i < n; i++)
+		{
+			CLlamada* temp = arr[i];
+			int j;
+			for (j = i; j >= gap && arr[j - gap]->duracion < temp->duracion; j -= gap)
+				arr[j] = arr[j - gap];
+			arr[j] = temp;
+		}
+	}
+}
+
+void Utility::shellSortContactos(CContacto* arr[], int n)
+{
+	for (int gap = n / 2; gap > 0; gap /= 2)
+	{
+		for (int i = gap; i < n; i++)
+		{
+			CContacto* temp = arr[i];
+			int j;
+			for (j = i; j >= gap && arr[j - gap]->numLlamadas < temp->numLlamadas; j -= gap)
+				arr[j] = arr[j - gap];
+			arr[j] = temp;
+		}
+	}
+}
 
 void CNodo::insertarAdelante(void* id)
 {
@@ -298,16 +343,10 @@ void CContacto::modificar(int att)
 	}
 }
 
-string aMinusculas(string s)
-{
-	for (int i = 0; i < s.length(); i++)
-		s[i] = tolower(s[i]);
-	return s;
-}
-
 CContacto* CContacto::buscar(CLista *List, string data, int typ)
 {
 	CNodo* act = List->inicio.psig;
+	Utility Util;
 
 	switch (typ)
 	{
@@ -316,7 +355,7 @@ CContacto* CContacto::buscar(CLista *List, string data, int typ)
 			while (act != &List->fin)
 			{
 				CContacto* c = (CContacto*)act->idato;
-				if (aMinusculas(c->nombre) == aMinusculas(data))
+				if (Util.aMinusculas(c->nombre) == Util.aMinusculas(data))
 				{
 					return c;
 				}
