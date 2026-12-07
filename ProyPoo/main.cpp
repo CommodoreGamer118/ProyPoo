@@ -265,32 +265,36 @@ void CContacto::mostrar()
 
 void CContacto::modificar(int att)
 {
-	switch (att)
-	{
-	case 1:
-		cout << "Nuevo nombre: ";
-		getline(cin, this->nombre);
-		break;
-
-	case 2:
-		cout << "Nuevo numero: ";
-		getline(cin, this->numero);
-		break;
-
-	case 3:
-		cout << "Nuevo email: ";
-		getline(cin, this->email);
-		break;
-	}
+	string dt = "";
+	getline(cin, dt);
+	cin.ignore();
 
 	cout << "Seguro? s/n: ";
 	char s;
 	cin >> s;
 	cin.ignore();
 
-	if (s != 's' && s != 'S')
+	if (char(tolower(s)) != 's')
 	{
 		cout << "No se modifico" << endl;
+	}
+
+	switch (att)
+	{
+		case 1:
+			cout << "Nuevo nombre: ";
+			this->nombre = dt;
+			break;
+
+		case 2:
+			cout << "Nuevo numero: ";
+			this->numero = dt;
+			break;
+
+		case 3:
+			cout << "Nuevo email: ";
+			this->email = dt;
+			break;
 	}
 }
 
@@ -477,13 +481,13 @@ void archivo::leerLlamadas(CLista& lista)
 
 int main()
 {
-	//CLista listaContactos;
-	//CLista listaLlamadas;
 
 	CCola colaContactos;
 	CPila pilaLlamadas;
 
 	archivo arch;
+	arch.leerContactos(colaContactos.Lista);
+	arch.leerLlamadas(pilaLlamadas.Lista);
 	bool activo = true;
 
 	while (activo)
@@ -526,22 +530,19 @@ int main()
 
 						if (existe != nullptr)
 						{
-							cout << "Este contacto ya existe. Desea:" << endl;
-							cout << "1: Crear un contacto nuevo?" << endl;
-							cout << "2: Descartar?" << endl;
+							cout << "Este contacto ya existe. Porfavor escriba un nombre distinto." << endl;
 
-							int opt2;
-							cin >> opt2;
-							cin.ignore();
-
-							if (opt2 == 1)
+							string TN = temp->nombre;
+							while (TN == temp->nombre)
 							{
-								temp->nombre = temp->nombre + "_nuevo";
-								colaContactos.Push(temp);
-							}
-							else
-							{
-								delete temp;
+								cout << "Ingrese un nombre diferente:" << endl;
+								getline(cin, TN);
+								if (TN != temp->nombre)
+								{
+									temp->nombre = TN;
+									colaContactos.Push(temp);
+									break;
+								}
 							}
 						}
 						else
@@ -573,9 +574,9 @@ int main()
 								CContacto *found = nullptr;
 
 								found = temp.buscar(&colaContactos.Lista, nom, 1);
+								if (found == nullptr) cout << "No encontrado" << endl;
 								found->mostrar();
 
-								if (found == nullptr) cout << "No encontrado" << endl;
 								break;
 							}
 
@@ -589,9 +590,9 @@ int main()
 								CContacto *found = nullptr;
 
 								found = temp.buscar(&colaContactos.Lista, num, 2);
+								if (found == nullptr) cout << "No encontrado" << endl;
 								found->mostrar();
 
-								if (found == nullptr) cout << "No encontrado" << endl;
 								break;
 							}
 						}
@@ -791,6 +792,7 @@ int main()
 			}
 
 			case 'a':
+			{
 				cout << "1: Guardar contactos" << endl;
 				cout << "2: Cargar contactos" << endl;
 				cout << "3: Guardar llamadas" << endl;
@@ -821,10 +823,13 @@ int main()
 				}
 
 				break;
+			}
 
 			case 's':
+			{
 				activo = false;
 				break;
+			}
 		}
 	}
 
