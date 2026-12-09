@@ -12,6 +12,7 @@ class CCola;
 class CContacto;
 class CLlamada;
 class archivo;
+class Utility;
 
 class CNodo
 {
@@ -97,9 +98,10 @@ class CLlamada
 
 class archivo
 {
-	public:
+	private:
 		ofstream escribir;
 		ifstream leer;
+	public:
 		void guardarContactos(CLista& lista);
 		void leerContactos(CLista& lista);
 		void guardarLlamadas(CLista& lista);
@@ -323,6 +325,7 @@ void CContacto::modificar(int att)
 	if (char(tolower(s)) != 's')
 	{
 		cout << "No se modifico" << endl;
+		return;
 	}
 
 	switch (att)
@@ -350,7 +353,7 @@ CContacto* CContacto::buscar(CLista *List, string data, int typ)
 
 	switch (typ)
 	{
-		case 1:
+		case 1:		//buscar por nombre
 		{
 			while (act != &List->fin)
 			{
@@ -364,7 +367,7 @@ CContacto* CContacto::buscar(CLista *List, string data, int typ)
 			break;
 		}
 
-		case 2:
+		case 2:		//buscar por numero
 		{
 			while (act != &List->fin)
 			{
