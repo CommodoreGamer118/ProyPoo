@@ -393,6 +393,7 @@ void CContacto::eliminar(CLista* List)
 		if (c == this)
 		{
 			act->pant->borrarAdelante();
+			return;
 		}
 		act = act->psig;
 	}
